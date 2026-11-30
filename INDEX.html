@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juan & Angie — Tabungan 100 Juta</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;min-height:100vh;background:#090b1a;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;border-radius:50%;filter:blur(70px);opacity:.35;z-index:-2}
+body:before{width:420px;height:420px;background:#ff4f9a;top:-140px;left:-120px}
+body:after{width:500px;height:500px;background:#675cff;right:-180px;bottom:-180px}
+canvas{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.wrap{width:min(1080px,92%);margin:auto;padding:42px 0 60px}
+.hero{text-align:center;padding:24px 0 34px;animation:rise .8s ease both}
+.badge{display:inline-block;padding:8px 15px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.07);font-size:13px;letter-spacing:1px}
+h1{font-size:clamp(38px,7vw,76px);margin:18px 0 5px;line-height:1;background:linear-gradient(90deg,#fff,#ffd1e7,#c9c6ff);-webkit-background-clip:text;color:transparent}
+.sub{color:#b9b9cc;margin:12px 0 0;font-size:16px}
+.card{background:rgba(18,20,43,.68);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px);border-radius:28px;box-shadow:0 25px 80px rgba(0,0,0,.28);padding:28px;animation:rise .9s .1s ease both}
+.goal{text-align:center}.label{color:#aaaac0;font-size:13px;text-transform:uppercase;letter-spacing:2px}.money{font-size:clamp(38px,8vw,72px);font-weight:800;margin:8px 0;background:linear-gradient(90deg,#ff8fc5,#fff,#a8a4ff);-webkit-background-clip:text;color:transparent}
+.progress{height:20px;background:#282a48;border-radius:999px;overflow:hidden;position:relative}.bar{height:100%;width:0;background:linear-gradient(90deg,#ff5fa2,#9b7cff);border-radius:999px;transition:width 1s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 30px #b56cff88}
+.percent{margin-top:12px;color:#d7d6e4;font-weight:700}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}.stat{padding:18px;border-radius:18px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08)}.stat small{color:#999ab0}.stat b{display:block;margin-top:6px;font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.section h2{font-size:18px;margin:0 0 16px}.inputrow{display:flex;gap:10px}.inputrow input{min-width:0;flex:1}.inputrow button{white-space:nowrap}
+input,button{border:0;border-radius:14px;padding:14px 16px;font:inherit}input{background:#0e1026;color:#fff;border:1px solid #2d2f52;outline:none}input:focus{border-color:#b17cff}button{cursor:pointer;background:linear-gradient(135deg,#ff5c9e,#8b75ff);color:#fff;font-weight:800;transition:.2s;box-shadow:0 8px 25px #9c62ff33}button:hover{transform:translateY(-2px)}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:12px}.person{padding:18px;border-radius:18px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08)}.person span{color:#b7b6ca;font-size:13px}.person b{display:block;font-size:23px;margin-top:5px}
+.milestones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:18px}.mile{padding:13px 8px;text-align:center;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);color:#9292a9;font-size:11px}.mile strong{display:block;color:#fff;font-size:13px;margin-bottom:4px}.mile.done{background:rgba(255,111,176,.13);border-color:#ff75b655;color:#ffc6df}
+.list{max-height:300px;overflow:auto}.entry{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}.entry small{color:#9b9bae}.empty{color:#8f8fa5;text-align:center;padding:25px}
+footer{text-align:center;color:#76778f;font-size:12px;margin-top:22px}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{transform:scale(1.03)}}
+@media(max-width:760px){.grid,.stats{grid-template-columns:1fr}.milestones{grid-template-columns:repeat(3,1fr)}.card{padding:20px}.people{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="wrap">
+<header class="hero">
+<div class="badge">✨ OUR 100 MILLION DREAM</div>
+<h1>Juan & Angie</h1>
+<p class="sub">Satu tabungan, satu tujuan, satu masa depan.</p>
+</header>
+
+<section class="card goal">
+<div class="label">Target Tabungan</div>
+<div class="money" id="total">Rp0</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="percent" id="percent">0% dari Rp100.000.000</div>
+<div class="stats">
+<div class="stat"><small>Target</small><b>Rp100 jt</b></div>
+<div class="stat"><small>Kekurangan</small><b id="remaining">Rp100 jt</b></div>
+<div class="stat"><small>Setoran</small><b id="count">0x</b></div>
+</div>
+<div class="milestones" id="milestones"></div>
+</section>
+
+<div class="grid">
+<section class="card section">
+<h2>💰 Tambah Tabungan</h2>
+<div class="inputrow">
+<input id="amount" type="number" min="1" step="1000" placeholder="Nominal, contoh 500000">
+<button onclick="addMoney()">Tambah</button>
+</div>
+<div class="people" style="margin-top:12px">
+<div class="person"><span>Juan</span><b id="juan">Rp0</b></div>
+<div class="person"><span>Angie</span><b id="angie">Rp0</b></div>
+</div>
+</section>
+
+<section class="card section">
+<h2>📜 Riwayat Tabungan</h2>
+<div class="list" id="list"><div class="empty">Belum ada setoran. Yuk mulai dari sekarang ❤️</div></div>
+</section>
+</div>
+<footer>Juan & Angie • Target Rp100.000.000 • Data tersimpan otomatis di browser</footer>
+</div>
+
+<script>
+const TARGET=100000000;
+let data=JSON.parse(localStorage.getItem("juanAngieSavings")||'{"juan":0,"angie":0,"entries":[]}');
+const rp=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+function save(){localStorage.setItem("juanAngieSavings",JSON.stringify(data))}
+function render(){
+ const total=data.juan+data.angie, pct=Math.min(total/TARGET*100,100);
+ document.getElementById('total').textContent=rp(total);
+ document.getElementById('remaining').textContent=rp(Math.max(TARGET-total,0));
+ document.getElementById('percent').textContent=`${pct.toFixed(1)}% dari Rp100.000.000`;
+ document.getElementById('bar').style.width=pct+'%';
+ document.getElementById('juan').textContent=rp(data.juan);
+ document.getElementById('angie').textContent=rp(data.angie);
+ document.getElementById('count').textContent=data.entries.length+'x';
+ const ms=[10000000,25000000,50000000,75000000,100000000];
+ document.getElementById('milestones').innerHTML=ms.map(x=>`<div class="mile ${total>=x?'done':''}"><strong>${total>=x?'✓ ':''}${x/1000000} Juta</strong>${total>=x?'Tercapai':'Belum tercapai'}</div>`).join('');
+ const list=document.getElementById('list');
+ if(!data.entries.length){list.innerHTML='<div class="empty">Belum ada setoran. Yuk mulai dari sekarang ❤️</div>';return}
+ list.innerHTML=data.entries.slice().reverse().map(e=>`<div class="entry"><div><b>${e.name}</b><br><small>${e.date}</small></div><b>+${rp(e.amount)}</b></div>`).join('');
+}
+function addMoney(){
+ const input=document.getElementById('amount'), amount=Number(input.value);
+ if(!amount||amount<1)return;
+ const name=prompt('Setoran ini dari siapa? Ketik JUAN atau ANGIE','JUAN');
+ const who=(name||'').trim().toLowerCase();
+ if(who!=='juan'&&who!=='angie'){alert('Pilih JUAN atau ANGIE.');return}
+ data[who]+=amount;data.entries.push({name:who==='juan'?'Juan':'Angie',amount,date:new Date().toLocaleString('id-ID')});
+ save();input.value='';render();
+}
+document.getElementById('amount').addEventListener('keydown',e=>{if(e.key==='Enter')addMoney()});
+render();
+
+const c=document.getElementById('stars'),ctx=c.getContext('2d');let W,H,p=[];
+function resize(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);W=innerWidth;H=innerHeight}
+function init(){p=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.7+.3,s:Math.random()*.25+.05,a:Math.random()}))}
+function anim(){ctx.clearRect(0,0,W,H);p.forEach(q=>{q.y-=q.s;if(q.y<0)q.y=H;q.a+=.01;ctx.globalAlpha=.25+.3*Math.sin(q.a);ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill()});requestAnimationFrame(anim)}
+addEventListener('resize',()=>{resize();init()});resize();init();anim();
+</script>
+</body>
+</html>
